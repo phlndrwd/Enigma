@@ -1,0 +1,67 @@
+#include <cstdint>
+#include <iostream>
+#include <vector>
+
+std::int32_t main(std::int32_t argc, std::uint8_t*argv[]) {
+
+  const std::uint32_t cSTART_CHAR = 0x20;
+  const std::uint32_t cNUM_CHARS = 95;
+
+  const std::uint8_t paramIsEncrypt_ = true;
+  const std::uint32_t paramKey_ = 12345;
+
+  const std::string paramFile = "Hello, I'd like to eat chips for dinner.";
+
+  std::string parentKey_ = std::to_string(paramKey_);
+  const std::uint32_t numberOfWheels_ = parentKey_.size();
+  const std::uint64_t fileSize_ = paramFile.size();
+
+  /// Define character set
+  std::string charVec_;
+  charVec_.resize(cNUM_CHARS);
+  for (std::int32_t c = 0; c < static_cast<std::int32_t>(cNUM_CHARS); ++c) {
+    charVec_[c] = static_cast<std::int8_t>(c + cSTART_CHAR);
+  }
+  /// Setup wheels
+  std::vector<std::string> wheels_;
+  wheels_.resize(numberOfWheels_);
+  for(std::int32_t i = 0; i < static_cast<std::int32_t>(numberOfWheels_); ++i) {
+    wheels_[i].resize(cNUM_CHARS);
+    std::int32_t key = parentKey_[i] - '0';  // Convert to numerical value. Light-weight equivalent to std::stoi()
+    for (std::int32_t c = 0; c < static_cast<std::int32_t>(cNUM_CHARS); ++c) {
+      std::int32_t cmod = (c + key) % cNUM_CHARS;
+      wheels_[i][c] = charVec_[cmod];
+    }
+  }
+  /// Encrypt file
+  std::string encryptedFile;
+  encryptedFile.resize(fileSize_);
+  for(std::int32_t f = 0; f < static_cast<std::int32_t>(fileSize_); ++f) {
+    std::uint8_t fileChar = paramFile[f];
+    for(std::int32_t i = 1; i < static_cast<std::int32_t>(numberOfWheels_); ++i) {
+      std::uint64_t pos = wheels_[i - 1].find(fileChar);
+      if(pos != std::string::npos) {
+        fileChar = wheels_[i][pos];
+      }
+    }
+    encryptedFile[f] = fileChar;
+  }
+  /// Decrypt file
+  std::string decryptedFile;
+  decryptedFile.resize(fileSize_);
+  for(std::int32_t f = 0; f < static_cast<std::int32_t>(fileSize_); ++f) {
+    std::uint8_t encryptedChar = encryptedFile[f];
+    for(std::int32_t i = static_cast<std::int32_t>(numberOfWheels_ - 2); i > -1; --i) {
+      std::uint64_t pos = wheels_[i + 1].find(encryptedChar);
+      if(pos != std::string::npos) {
+        encryptedChar = wheels_[i][pos];
+      }
+    }
+    decryptedFile[f] = encryptedChar;
+  }
+
+  std::cout << paramFile << std::endl;
+  std::cout << encryptedFile << std::endl;
+  std::cout << decryptedFile << std::endl;
+  return 0;
+}
