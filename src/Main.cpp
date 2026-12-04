@@ -38,11 +38,12 @@ std::int32_t main(std::int32_t argc, std::uint8_t*argv[]) {
   encryptedFile.resize(fileSize_);
   for(std::int32_t f = 0; f < static_cast<std::int32_t>(fileSize_); ++f) {
     std::uint8_t fileChar = paramFile[f];
-    for(std::int32_t i = 1; i < static_cast<std::int32_t>(numberOfWheels_); ++i) {
-      std::uint64_t pos = wheels_[i - 1].find(fileChar);
+    std::uint64_t pos = charVec_.find(fileChar);
+    for(std::int32_t i = 0; i < static_cast<std::int32_t>(numberOfWheels_); ++i) {
       if(pos != std::string::npos) {
         fileChar = wheels_[i][pos];
       }
+      pos = wheels_[i].find(fileChar);
     }
     encryptedFile[f] = fileChar;
   }
@@ -51,13 +52,14 @@ std::int32_t main(std::int32_t argc, std::uint8_t*argv[]) {
   decryptedFile.resize(fileSize_);
   for(std::int32_t f = 0; f < static_cast<std::int32_t>(fileSize_); ++f) {
     std::uint8_t encryptedChar = encryptedFile[f];
-    for(std::int32_t i = static_cast<std::int32_t>(numberOfWheels_ - 2); i > -1; --i) {
-      std::uint64_t pos = wheels_[i + 1].find(encryptedChar);
+    std::uint64_t pos = wheels_[numberOfWheels_ - 1].find(encryptedChar);
+    for(std::int32_t i = static_cast<std::int32_t>(numberOfWheels_ - 1); i > -1; --i) {
       if(pos != std::string::npos) {
         encryptedChar = wheels_[i][pos];
       }
+      pos = wheels_[i].find(encryptedChar);
     }
-    decryptedFile[f] = encryptedChar;
+    decryptedFile[f] = charVec_[pos];
   }
 
   std::cout << paramFile << std::endl;
