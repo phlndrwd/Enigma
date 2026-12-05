@@ -31,10 +31,13 @@ endif()
 
 enable_testing()
 
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+
 add_test(
   NAME coding_norms
-  COMMAND ${FETCHCONTENT_BASE_DIR}/cpplint-src/cpplint.py
+  COMMAND "${Python3_EXECUTABLE}"
+          "${CMAKE_SOURCE_DIR}/external/cpplint-src/cpplint.py"
           --quiet --recursive
-          ${PROJECT_SOURCE_DIR}/src
-          ${PROJECT_SOURCE_DIR}/test
+          "${CMAKE_SOURCE_DIR}/src"
+          "${CMAKE_SOURCE_DIR}/test"
 )

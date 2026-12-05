@@ -1,3 +1,12 @@
+/******************************************************************************
+* Enigma                                                                      *
+*                                                                             *
+* (C) Copyright 2026, Phil Underwood. All rights reserved.                    *
+*                                                                             *
+* This software is licensed under the terms of the 3-Clause BSD License       *
+* which can be obtained from https://opensource.org/license/bsd-3-clause/.    *
+******************************************************************************/
+
 #include <cstdint>
 #include <iostream>
 #include <string>
@@ -40,34 +49,39 @@ std::int32_t main() {
   /// Setup wheels
   std::vector<std::uint32_t> wheelPositions1_;
   wheelPositions1_.resize(numberOfWheels_);
-  for(std::uint32_t w = 0; w < numberOfWheels_; ++w) {
+  for (std::uint32_t w = 0; w < numberOfWheels_; ++w) {
     wheelPositions1_[w] = findCharPos1(paramKeys_[w]);
   }
 
   /// Encrypt file
   std::string encryptedFile_(fileSize_, '\0');
-  for(std::int64_t f = 0; f < static_cast<std::int64_t>(fileSize_); ++f) {
-    std::uint64_t charPos = static_cast<std::uint64_t>(static_cast<std::uint8_t>(paramFile_[f]) - cSTART_CHAR);
-    for(std::int64_t w = 0; w < static_cast<std::int64_t>(numberOfWheels_); ++w) {
-      wheelPositions1_[w] = findCharPos1(wheelPositions1_[w], paramStep_); // Calculate new wheel position
-      charPos = findCharPos1(charPos, wheelPositions1_[w]); // Find new character position
+  for (std::int64_t f = 0; f < static_cast<std::int64_t>(fileSize_); ++f) {
+    std::uint64_t charPos = static_cast<std::uint64_t>(paramFile_[f] - cSTART_CHAR);
+    for (std::int64_t w = 0; w < static_cast<std::int64_t>(numberOfWheels_); ++w) {
+      // Calculate new wheel position
+      wheelPositions1_[w] = findCharPos1(wheelPositions1_[w], paramStep_);
+      // Find new character position
+      charPos = findCharPos1(charPos, wheelPositions1_[w]);
     }
     encryptedFile_[f] = charVec_[charPos];
   }
 
   /// Setup wheels
   std::vector<std::uint32_t> wheelPositions2_(numberOfWheels_, 0);
-  for(std::int64_t w = 0; w < static_cast<std::int64_t>(numberOfWheels_); ++w) {
+  for (std::int64_t w = 0; w < static_cast<std::int64_t>(numberOfWheels_); ++w) {
     wheelPositions2_[w] = findCharPos1(paramKeys_[w]);
   }
 
   /// Decrypt file
   std::string decryptedFile(fileSize_, '\0');
   for (std::int64_t f = 0; f < static_cast<std::int64_t>(fileSize_); ++f) {
-    std::uint64_t charPos = static_cast<std::uint64_t>(static_cast<std::uint8_t>(encryptedFile_[f]) - cSTART_CHAR);
-    for (std::int64_t w = static_cast<std::int64_t>(numberOfWheels_) - 1; w >= 0; --w) {  // Reverse wheel order
-      wheelPositions2_[w] = findCharPos1(wheelPositions2_[w], paramStep_);  // Repeat operations
-      charPos = findCharPos2(charPos, wheelPositions2_[w]);  // Subtract wheel shift
+    std::uint64_t charPos = static_cast<std::uint64_t>(encryptedFile_[f] - cSTART_CHAR);
+    // Reverse wheel order
+    for (std::int64_t w = static_cast<std::int64_t>(numberOfWheels_) - 1; w >= 0; --w) {
+      // Repeat operations
+      wheelPositions2_[w] = findCharPos1(wheelPositions2_[w], paramStep_);
+      // Subtract wheel shift
+      charPos = findCharPos2(charPos, wheelPositions2_[w]);
     }
     decryptedFile[f] = charVec_[charPos];
   }
