@@ -38,7 +38,7 @@ std::size_t findCharPos2(std::size_t index, std::int64_t mod = 0) {
 }
 
 int main() {
-  const std::int64_t paramStep_ = 2;
+  const std::int64_t paramStep_ = 1;
   const std::vector<std::int64_t> paramKeys_ = {123, 456, 789};
   const std::string paramFile_ = "Hello, I'd like to eat chips for dinner.";
 
@@ -73,10 +73,9 @@ int main() {
   for (std::size_t f = 0; f < fileSize_; ++f) {
     std::size_t charPos = inputPositions[f];
     for (std::size_t w = 0; w < numberOfWheels_; ++w) {
-      wheelPositions1_[w] =
-          findCharPos1(wheelPositions1_[w], paramStep_);
-      charPos = findCharPos1(
-          charPos, static_cast<std::int64_t>(wheelPositions1_[w]));
+      std::uint64_t step = paramStep_ * ((f * numberOfWheels_) + w);
+      wheelPositions1_[w] = findCharPos1(wheelPositions1_[w], step);
+      charPos = findCharPos1(charPos, static_cast<std::int64_t>(wheelPositions1_[w]));
     }
     encryptedFile_[f] = charVec_[charPos];
   }
@@ -98,7 +97,8 @@ int main() {
 
     std::size_t charPos = static_cast<std::size_t>(ch) - cSTART_CHAR;
     for (std::size_t w = numberOfWheels_; w-- > 0;) {
-      wheelPositions2_[w] = findCharPos1(wheelPositions2_[w], paramStep_);
+      std::uint64_t step = paramStep_ * ((f * numberOfWheels_) + w);
+      wheelPositions2_[w] = findCharPos1(wheelPositions2_[w], step);
       charPos = findCharPos2(charPos, static_cast<std::int64_t>(wheelPositions2_[w]));
     }
     decryptedFile[f] = charVec_[charPos];
